@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas de Proyecto</title>
+    
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        #titulo-principal {
+            transition: color 0.3s ease;
+            cursor: default;
+        }
+        .error-msg {
+            color: red;
+            font-size: 0.9em;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 id="titulo-principal" class="text-center mb-4">Gestor de Tareas de Proyecto</h1>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form id="formTarea">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="nombreTarea" class="form-label">Nombre de la tarea</label>
+                        <input type="text" id="nombreTarea" class="form-control">
+                        <span id="errorNombre" class="error-msg">El campo "Nombre de tarea" no puede estar vacío.</span>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="prioridadTarea" class="form-label">Prioridad</label>
+                        <select id="prioridadTarea" class="form-select">
+                            <option value="Alta">Alta</option>
+                            <option value="Media">Media</option>
+                            <option value="Baja">Baja</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="button" id="btnAgregar" class="btn btn-primary w-100">Agregar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <table id="tablaTareas" class="display table table-striped" style="width:100%">
+        <thead>
+            <tr>
+                <th>Tarea</th>
+                <th>Prioridad</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    const table = $('#tablaTareas').DataTable({
+        language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+        }
+    });
+
+    // 3. Cambio de color del título
+    $('#titulo-principal').hover(
+        function() {
+            $(this).css('color', '#007bff'); 
+        }, 
+        function() {
+            $(this).css('color', 'black'); 
+        }
+    );
+
+    // 2. Agregar
+    $('#btnAgregar').on('click', function() {
+        // 2.a .val()
+        const nombre = $('#nombreTarea').val().trim();
+        const prioridad = $('#prioridadTarea').val();
+
+        // 2.b Validación 
+        if (nombre === "") {
+            $('#errorNombre').fadeIn();
+            $('#nombreTarea').addClass('is-invalid');
+            return;
+        } else {
+            $('#errorNombre').hide();
+            $('#nombreTarea').removeClass('is-invalid');
+        }
+
+        // Eliminar fila
+        const btnEliminar = '<button class="btn btn-danger btn-sm btn-eliminar">Eliminar</button>';
+
+        // 2.c Agregar tarea usando DataTables
+        const newRowNode = table.row.add([
+            nombre,
+            prioridad,
+            btnEliminar
+        ]).draw(false).node();
+
+        // 2.d fadeIn
+        $(newRowNode).hide().fadeIn(800);
+
+        // Limpiar el formulario
+        $('#nombreTarea').val('');
+    });
+
+    // 4. Eliminación de tareas
+    $('#tablaTareas tbody').on('click', '.btn-eliminar', function() {
+        const fila = $(this).closest('tr');
+
+        // 4.b.i .fadeOut()
+        fila.fadeOut(600, function() {
+            // 4.b.ii Eliminar del DOM 
+            table.row(fila).remove().draw();
+        });
+    });
+});
+</script>
+
+</body>
+</html>
